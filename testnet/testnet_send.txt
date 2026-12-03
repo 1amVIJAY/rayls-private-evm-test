@@ -1,0 +1,17 @@
+
+blockHash            0x99dfb8c6f9df6a79f3aec2be961f8bff9a6600d48fbaf5b4e986209a97f14d97
+blockNumber          26392539
+contractAddress      
+cumulativeGasUsed    43696
+effectiveGasPrice    48000000001
+from                 0x13a84AA3a6A6C3ED84D81bA97e657dF2f7133262
+gasUsed              43696
+logs                 []
+root                 
+status               1 (success)
+transactionHash      0xb9417f5074f3e1d16216759b962ac8cd9722daf0715e6674a2635faa59c27b7c
+transactionIndex     0
+type                 2
+blobGasPrice         
+blobGasUsed          
+to                   0x583Ca9166d1942c214C401DCC6335Ad18BA9B98f
