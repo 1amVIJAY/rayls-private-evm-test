@@ -1,8 +1,8 @@
 # What is a private EVM blockchain, and who offers one?
 
-A private EVM blockchain is a chain that runs the Ethereum Virtual Machine, so Solidity contracts and standard Ethereum tools work on it, but a defined group controls who runs the nodes and who can use it. Three options are Hyperledger Besu, Avalanche L1s and Rayls Sovereign, and they differ in who operates the chain, how access is limited and how the chain connects to a public network.
+A private EVM blockchain is a chain that runs the Ethereum Virtual Machine, so Solidity contracts and standard Ethereum tools work on it, but a defined group controls who runs the nodes and who can use it. Three private EVM options are Hyperledger Besu, Avalanche L1s and Rayls Sovereign, and they differ in who operates the chain, how access is limited and how the chain connects to a public network.
 
-This repository holds the full answer, the commands and the raw outputs behind the test I ran. Everything I state as tested can be repeated from the steps at the bottom.
+I read the docs quoted here between 1 and 5 December 2026 and ran all tests on 1 and 2 December 2026.
 
 ## What "EVM" and "private" each mean
 
@@ -12,28 +12,34 @@ This repository holds the full answer, the commands and the raw outputs behind t
 
 ## Three options
 
-| | Who runs it | How access is limited |
-|---|---|---|
-| Hyperledger Besu | The participants who run the validator nodes. The QBFT tutorial uses four validators, the number it says is needed for Byzantine fault tolerance ([tutorial](https://docs.besu-eth.org/private-networks/tutorials/qbft)). | Node and account permissioning |
-| Avalanche L1 | With the permissioned option, the L1's owner chooses which operators validate and admits or removes them through a validator manager contract. | Allowlists for contract deployers and for transactions, checked by the virtual machine before execution ([Avalanche compliance](https://build.avax.network/solutions/compliance)) |
-| Rayls Sovereign | One institution, inside its own environment | Rayls' docs say no external party has access to the ledger ([Sovereign introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)) |
+**Hyperledger Besu**
+- Who runs it: the participants who run the validator nodes. The QBFT tutorial uses four validators, the number it says is needed for Byzantine fault tolerance ([Besu QBFT tutorial](https://docs.besu-eth.org/private-networks/tutorials/qbft)).
+- How access is limited: node and account permissioning.
+
+**Avalanche L1**
+- Who runs it: with the permissioned option, the L1's owner chooses which operators validate and admits or removes them through a validator manager contract.
+- How access is limited: allowlists for contract deployers and for transactions, checked by the virtual machine before execution ([Avalanche compliance](https://build.avax.network/solutions/compliance)).
+
+**Rayls Sovereign**
+- Who runs it: one institution, inside its own environment.
+- How access is limited: Rayls' docs say no external party has access to the ledger ([Rayls Sovereign introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)).
 
 This is a sample, not a full list. I did not test how Avalanche L1s connect to Avalanche's public network.
 
-## Where Rayls fits
+## Where Rayls and Axyl fit
 
-Rayls describes Sovereign as the part of Rayls that an institution installs and runs, an EVM-compatible chain operated by a single institution ([Sovereign introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). When the institution wants to deal with other institutions or reach public liquidity, a Relayer connects it to a Rayls Private Network or the Rayls Public Chain ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)).
+Rayls describes Sovereign as the part of Rayls that an institution installs and runs: an EVM-compatible chain operated by a single institution ([introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). In the v3.0 stack its ledger is Axyl, which pairs Narwhal and Bullshark consensus with a Reth execution layer, so standard Ethereum tools work unchanged ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)). Rayls says Axyl launched on the Rayls Public Chain mainnet on 30 April 2026 and that Sovereign moved to it in July 2026. Rayls also states 15,000+ transactions per second with sub-second finality for Axyl ([introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). I did not test throughput.
 
-The cost is more components. A deployment needs the ledger, the Relayer, the Cryptographic Trust Suite, NATS JetStream and a PostgreSQL store, all inside the institution ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)). Besu and Avalanche L1s are general frameworks, so an institution builds more of the surrounding stack itself. That is a design difference, not a ranking.
+A Sovereign deployment includes the ledger, the Relayer, the Cryptographic Trust Suite, NATS JetStream and a PostgreSQL store, all run inside the institution. When the institution wants to deal with other institutions or reach public liquidity, the Relayer connects it to a Rayls Private Network or the Rayls Public Chain ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)).
 
-For audit, Rayls describes Auditor View: a designated auditor holds decryption keys that let it see Private Network data without being able to move value ([introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). In short, shielded from the public, not from the auditor. Enygma Public is a testnet pilot, as in [my earlier hands-on test](https://www.binance.com/en/square/post/393041705130053).
+For audit, Rayls describes Auditor View: a designated auditor holds decryption keys that let it see Private Network data without being able to move value ([introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). In short, shielded from the public, not from the auditor. For the exact scope of what the auditor can see, check docs.rayls.com. Enygma Public is a testnet pilot, as in [my earlier hands-on test](https://www.binance.com/en/square/post/393041705130053).
 
 ## What I tested myself
 
-I deployed one small Solidity contract, a counter with `setNumber`, on three chains. It was compiled once (Solc 0.8.38, Shanghai EVM setting) and deployed with Foundry 1.8.7 from the same address.
+I deployed one small Solidity contract, a counter with `setNumber`, on three chains. I compiled it once (Solc 0.8.38, Shanghai EVM setting) and deployed it with Foundry 1.8.7 from the same address.
 
-- **Axyl, local.** The 4-validator Docker network from the [Axyl repo](https://github.com/raylsnetwork/axyl), v1.5.0, commit `729a6e5f1b70daee06efc5cf608b0b79978b348f`, started with the repo's gasless option.
-- **Besu, local.** v26.11.3 in Docker (image digest `sha256:7d09df61d7d00e32084af11906125cfc5735a0c8925d503064c54141006a6152`), one QBFT validator, London and Shanghai active from block 0, zero base fee, minimum gas price 0.
+- **Axyl, local.** The 4-validator Docker network from the [Axyl repo](https://github.com/raylsnetwork/axyl), tag v1.5.0, commit `729a6e5f1b70daee06efc5cf608b0b79978b348f`, started with the repo's gasless option.
+- **Besu, local.** v26.11.3 in Docker, one QBFT validator, London and Shanghai active from block 0, zero base fee, minimum gas price 0.
 - **Rayls Public Chain testnet.** RPC `https://testnet-rpc.rayls.com`, chain ID 7295799.
 
 | | Axyl local (gasless) | Besu local | Rayls testnet |
@@ -45,21 +51,73 @@ I deployed one small Solidity contract, a counter with `setNumber`, on three cha
 
 What I found:
 
-- **Same bytecode, same gas on all three.** My local Axyl node estimated 158,018 gas for the deploy, the same figure as the gas limit shown on the testnet explorer ([deploy](https://testnet-explorer.rayls.com/tx/0xea712378c540403cbdc17c70414c46691d315da420dd2f451af00cc36d924d99)).
-- **Same address on all three.** The same sender at the same nonce produced the contract address `0x583Ca9166d1942c214C401DCC6335Ad18BA9B98f` on each chain, as the EVM's CREATE rule predicts.
-- **Fees reconcile to the wei.** On Besu the sender paid 200,509 wei (156,813 + 43,696 gas at 1 wei) and the validator's balance rose by the same amount. Foundry adds a 1 wei tip by default, and the free-gas network still paid it. On the testnet the fee is in USDr, and the explorer shows 0.007527024000156813 USDr for the deploy and 0.002097408000043696 USDr for [`setNumber(42)`](https://testnet-explorer.rayls.com/tx/0xb9417f5074f3e1d16216759b962ac8cd9722daf0715e6674a2635faa59c27b7c).
-- **Why Foundry's default deploy failed on Axyl.** It asks the node for a gas estimate on the pending block with a 1 wei fee cap. My local chain reported a base fee of 0 on the latest block and 7 wei on the pending block, so the node rejected the estimate with "max fee per gas less than block base fee". Deploying with explicit zero fees, or with a legacy gas price of 0, worked. In the node code, the transaction pool's pending base fee is set to a protocol-minimum constant, and a comment marks computing the next base fee as a TODO ([`txn_pool.rs`](https://github.com/raylsnetwork/axyl/blob/729a6e5f1b70daee06efc5cf608b0b79978b348f/crates/execution/evm/src/txn_pool.rs)). I did not read the constant's value or confirm the estimate path uses that line. Besu has a similar floor: a Besu pull request merged in June 2022 says a base fee floor should be either 0 or at least 7 wei to avoid integer arithmetic problems, and it lets a zero base fee in the genesis skip the 7 wei minimum for free-gas networks ([Besu PR 4003](https://github.com/besu-eth/besu/pull/4003)). I did not confirm that Axyl's 7 wei has the same origin.
+- **The gas was identical on all three chains.** My local Axyl node estimated 158,018 gas for the deploy, the same figure as the gas limit shown on the testnet explorer ([deploy transaction](https://testnet-explorer.rayls.com/tx/0xea712378c540403cbdc17c70414c46691d315da420dd2f451af00cc36d924d99)).
+- **The contract address was also the same on each chain.** The same sender at the same nonce gave `0x583Ca9166d1942c214C401DCC6335Ad18BA9B98f` every time, as the EVM's CREATE rule predicts.
+- **The fees add up exactly.** On Besu the sender paid 200,509 wei (156,813 + 43,696 gas at 1 wei) and the validator's balance rose by the same amount. Foundry adds a 1 wei tip by default, and the free-gas Besu network still paid it. On the testnet the fee is in USDr: the explorer shows 0.007527024000156813 USDr for the deploy and 0.002097408000043696 USDr for [`setNumber(42)`](https://testnet-explorer.rayls.com/tx/0xb9417f5074f3e1d16216759b962ac8cd9722daf0715e6674a2635faa59c27b7c).
+- **Foundry's default deploy failed on Axyl v1.5.0.** It asks the Axyl node for a gas estimate on the pending block with a 1 wei fee cap. My local chain reported a base fee of 0 on the latest block and 7 wei on the pending block, so the node rejected the estimate with "max fee per gas less than block base fee". Deploying with explicit zero fees, or with a legacy gas price of 0, worked. I reported this as [Axyl issue #465](https://github.com/raylsnetwork/axyl/issues/465).
+- **What the Axyl repo says about it.** The compose file for the local network already passes `--txpool.minimal-protocol-fee 0` ([compose file](https://github.com/raylsnetwork/axyl/blob/v1.5.0/etc/docker-network/compose.yaml)). The repo's gasless doc says that without this flag, reth's pool requires a max fee of at least 7 wei ([gasless doc](https://github.com/raylsnetwork/axyl/blob/v1.5.0/doc/gasless-mode.md)). In the node code, the transaction pool's pending base fee is set to a protocol-minimum constant, and a code comment lists computing the next base fee as a TODO ([txn_pool.rs](https://github.com/raylsnetwork/axyl/blob/v1.5.0/crates/execution/evm/src/txn_pool.rs)). I did not trace whether the estimate path reads that line, and I did not test v1.5.1 to v1.5.3.
+- **Besu has a similar floor.** A Besu pull request merged in June 2022 says a base fee floor should be either 0 or at least 7 wei to avoid integer arithmetic problems ([Besu PR 4003](https://github.com/besu-eth/besu/pull/4003)). I did not confirm that Axyl's 7 wei has the same origin.
+
+## Walkthrough: run a gasless local Axyl network and deploy a contract
+
+You need Docker (on Windows, Docker Desktop with WSL integration turned on), Git and [Foundry](https://book.getfoundry.sh/) 1.8.7.
+
+**1. Get the code at the version I used.**
+
+```
+git clone https://github.com/raylsnetwork/axyl && cd axyl
+git checkout v1.5.0
+```
+
+**2. Start the network.** The repo's docker-network README says `make up` builds and starts four validators, `make down` removes the containers and volumes, and the validators listen on ports 7545 to 7542 ([docker-network README](https://github.com/raylsnetwork/axyl/blob/v1.5.0/etc/docker-network/README.md)). The `GASLESS` setting makes the chain zero-fee.
+
+```
+GASLESS=true make up
+```
+
+**3. Check that it is producing blocks.** Run the first command twice, a few seconds apart. The number should rise. In my run the chain ID was 487, and the gas price and base fee were 0.
+
+```
+R=http://127.0.0.1:7545
+cast block-number --rpc-url $R
+cast chain-id --rpc-url $R
+cast gas-price --rpc-url $R
+```
+
+**4. Deploy the contract.** Get `Counter.sol` and `foundry.toml` from the [contracts folder](https://github.com/1amVIJAY/rayls-private-evm-test/tree/main/contracts) of my repo. Foundry reads sources from a `src` folder, so put `Counter.sol` in a folder named `src` next to `foundry.toml`. Create your own throwaway key with `cast wallet new` and export it as `KEY`. A gasless chain needs no funds. Use explicit zero fees:
+
+```
+forge create src/Counter.sol:Counter --rpc-url $R --private-key $KEY --gas-price 0 --priority-gas-price 0 --broadcast
+```
+
+**5. Test it.** Replace `<address>` with the address from the deploy output. The last command should print 42.
+
+```
+cast send <address> "setNumber(uint256)" 42 --rpc-url $R --private-key $KEY --legacy --gas-price 0
+cast call <address> "number()(uint256)" --rpc-url $R
+```
+
+**Troubleshooting**
+
+- **`docker: command not found` in WSL.** Docker Desktop is closed or WSL integration is off. Open Docker Desktop, wait until the engine runs, and check Settings, Resources, WSL integration.
+- **"genesis hash in the storage does not match the specified chainspec".** Volumes from an earlier run are still there. Run `make down`, then `GASLESS=true make up` again.
+- **The default `forge create` is rejected.** Use the explicit zero-fee command above. See [issue #465](https://github.com/raylsnetwork/axyl/issues/465).
+- **Validators exit with code 139 and an `OldTimestamp` panic.** This is tracked in [Axyl issue #403](https://github.com/raylsnetwork/axyl/issues/403). On my Windows laptop with WSL 2, the clock stepped backward on its own, and I added my observations in [a comment](https://github.com/raylsnetwork/axyl/issues/403#issuecomment-7433076402). I restarted with `make down` and `make up`, and ran the deploy in the first minute.
 
 ## What this does not show
 
-- I ran the ledger software, not a full Rayls Sovereign deployment with the Relayer and Cryptographic Trust Suite. The docs pin Axyl v1.2.0 for Sovereign v3.0.0, and I used v1.5.0.
+- I ran the Axyl ledger software, not a full Rayls Sovereign deployment with the Relayer and Cryptographic Trust Suite. The docs pin Axyl v1.2.0 for Sovereign v3.0.0, and I used v1.5.0.
 - A counter contract tests very little. It shows that deploys and storage writes behave the same, nothing about heavier workloads.
 - Both local networks stalled on my Windows laptop. My WSL clock was stepping backward by about 0.5 to 0.9 seconds in those periods, and Besu's first rejected block came within about 1.5 seconds of such steps. Similar steps earlier did not stall it, so I treat the link as unconfirmed. I finished each test before a stall.
 - Each result is from a single run.
 
-## How to compare any private EVM chain
+## Sources
 
-Ask who runs the validators, how access is limited, what the gas model is, how the chain reaches a public network, and who can audit it. Besu, Avalanche L1s and Rayls Sovereign answer these differently, and the right answer depends on the institution.
+- Rayls: [Sovereign introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign), [Sovereign architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)
+- Besu: [private networks](https://docs.besu-eth.org/private-networks), [permissioning](https://docs.besu-eth.org/private-networks/concepts/permissioning), [QBFT tutorial](https://docs.besu-eth.org/private-networks/tutorials/qbft), [PR 4003](https://github.com/besu-eth/besu/pull/4003)
+- Avalanche: [compliance](https://build.avax.network/solutions/compliance)
+- Axyl: [repository](https://github.com/raylsnetwork/axyl), [gasless doc](https://github.com/raylsnetwork/axyl/blob/v1.5.0/doc/gasless-mode.md), [issue #465](https://github.com/raylsnetwork/axyl/issues/465), [issue #403](https://github.com/raylsnetwork/axyl/issues/403)
+- My evidence: [GitHub repo with commands, versions, full hashes and raw logs](https://github.com/1amVIJAY/rayls-private-evm-test)
 
 ---
 
@@ -99,6 +157,8 @@ Chain ID 487. The first run deployed to `0xA6af099803FCf94D1DEF1f683a67553689221
 
 **Fee-type measurements on Axyl (fresh gasless run, block 23, Dec 2)**
 
+Reported as [Axyl issue #465](https://github.com/raylsnetwork/axyl/issues/465).
+
 | Check | Result |
 |---|---|
 | Base fee, latest block | 0 |
@@ -107,13 +167,13 @@ Chain ID 487. The first run deployed to `0xA6af099803FCf94D1DEF1f683a67553689221
 | `eth_estimateGas`, 1 wei fees, block `pending` | `max fee per gas less than block base fee` |
 | `eth_estimateGas`, zero fees, block `pending` | `0x26942` (158,018) |
 
-**Logs** (`logs/`): the Besu logs from both runs, the three Axyl crash logs from Dec 1, and the clock watcher output.
+**Logs** (`logs/`): the Besu logs from both runs, the three Axyl crash logs from Dec 1, and the clock watcher output. The Axyl crash is tracked in [issue #403](https://github.com/raylsnetwork/axyl/issues/403); my comment is [here](https://github.com/raylsnetwork/axyl/issues/403#issuecomment-7433076402).
 
 ## How to reproduce
 
 You need Docker, Git and [Foundry](https://book.getfoundry.sh/) 1.8.7. Create your own throwaway key with `cast wallet new` and export it as `KEY`. Never use a key that holds real funds.
 
-**1. The contract.** `contracts/Counter.sol` and `contracts/foundry.toml` (EVM version `shanghai`). Build with `forge build`.
+**1. The contract.** `contracts/Counter.sol` and `contracts/foundry.toml` (EVM version `shanghai`). Foundry reads sources from a `src` folder, so in a new working folder run `mkdir -p src && cp <this repo>/contracts/Counter.sol src/ && cp <this repo>/contracts/foundry.toml .`, then `forge build`.
 
 **2. Axyl, local, gasless.**
 
