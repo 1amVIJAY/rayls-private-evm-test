@@ -147,7 +147,7 @@ Sender `0x13a84AA3a6A6C3ED84D81bA97e657dF2f7133262` (a throwaway test wallet). D
 | Deploy | `0xc5406b627a67174c7f56c6af227f23a74b57077e6bb4595a0bd94ccdfcd16d19` | 3 |
 | `setNumber(42)` | `0x4d838b5bb0a7a8082c81879203d72d76876d6c84f6289ecb83652036bfa4209d` | 4 |
 
-Same sender and contract address as above. Chain ID 1337, validator `0x805cff8f7f9d394b39f969d108d4e552b0e2e85e`. After the two transactions the sender balance was 199999999999999799491 wei and the validator balance 200509 wei. Files: `besu/`.
+Image `hyperledger/besu:latest`, digest `sha256:7d09df61d7d00e32084af11906125cfc5735a0c8925d503064c54141006a6152`. Same sender and contract address as above. Chain ID 1337, validator `0x805cff8f7f9d394b39f969d108d4e552b0e2e85e`. After the two transactions the sender balance was 199999999999999799491 wei and the validator balance 200509 wei. Files: `besu/`.
 
 **Axyl v1.5.0, local, gasless**
 
@@ -201,7 +201,7 @@ forge create src/Counter.sol:Counter --rpc-url $R --private-key $KEY --legacy --
 
 The first deploy is the one that was rejected. The other two worked.
 
-**3. Besu, local.** Pull `hyperledger/besu:latest` (my run used the digest above), copy `besu/qbftConfigFile.json` into a work folder and generate the validator key and genesis:
+**3. Besu, local.** Pull `hyperledger/besu:latest` (my run used image digest `sha256:7d09df61d7d00e32084af11906125cfc5735a0c8925d503064c54141006a6152`), copy `besu/qbftConfigFile.json` into a work folder and generate the validator key and genesis:
 
 ```
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/work -w /work hyperledger/besu:latest operator generate-blockchain-config --config-file=qbftConfigFile.json --to=networkFiles --private-key-file-name=key
