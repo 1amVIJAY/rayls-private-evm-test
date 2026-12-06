@@ -32,6 +32,8 @@ Rayls describes Sovereign as the part of Rayls that an institution installs and 
 
 A Sovereign deployment includes the ledger, the Relayer, the Cryptographic Trust Suite, NATS JetStream and a PostgreSQL store, all run inside the institution ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)). When the institution wants to deal with other institutions or reach public liquidity, the Relayer connects it to a Rayls Private Network or the Rayls Public Chain ([architecture](https://docs.rayls.com/docs/rayls-sovereign-architecture)).
 
+![Diagram of Rayls Sovereign: the ledger (Axyl), Cryptographic Trust Suite, NATS JetStream and PostgreSQL store sit inside the institution's environment and work with the Relayer, which exchanges messages with the Private Network Hub and the Rayls Public Chain](images/diagram_sovereign_boundary.png)
+
 For audit, Rayls describes Auditor View: a designated auditor holds decryption keys that let it see Private Network data without being able to move value ([introduction](https://docs.rayls.com/docs/a-warm-introduction-rayls-sovereign)). In short, shielded from the public, not from the auditor. For the exact scope of what the auditor can see, check docs.rayls.com. Enygma Public is a testnet pilot, as in [my earlier hands-on test](https://www.binance.com/en/square/post/393041705130053).
 
 ## What I tested myself
@@ -51,6 +53,10 @@ I deployed one small Solidity contract, a counter with `setNumber`, on three cha
 
 Full hashes for all three chains are in the evidence index of [my GitHub repo](https://github.com/1amVIJAY/rayls-private-evm-test).
 
+![Rayls testnet explorer page for the deploy transaction 0xea712378..., status success, block 26392435, fee 0.007527024000156813 USDr, gas used 156,813](images/explorer_deploy.png)
+
+![Rayls testnet explorer page for the setNumber(42) transaction 0xb9417f50..., status success, block 26392539, fee 0.002097408000043696 USDr, gas used 43,696](images/explorer_setnumber.png)
+
 What I found:
 
 - The gas was identical on all three chains. My local Axyl node estimated 158,018 gas for the deploy, the same figure as the gas limit shown on the testnet explorer ([deploy transaction](https://testnet-explorer.rayls.com/tx/0xea712378c540403cbdc17c70414c46691d315da420dd2f451af00cc36d924d99)).
@@ -61,6 +67,8 @@ What I found:
 - The Axyl repo documents the 7 wei. The compose file for the local network already passes `--txpool.minimal-protocol-fee 0` ([compose file](https://github.com/raylsnetwork/axyl/blob/v1.5.0/etc/docker-network/compose.yaml)). The repo's gasless doc says that without this flag, Reth's pool requires a max fee of at least 7 wei ([gasless doc](https://github.com/raylsnetwork/axyl/blob/v1.5.0/doc/gasless-mode.md)).
 - The Axyl code points the same way. In the Axyl node code, the transaction pool's pending base fee is set to a protocol-minimum constant, and a code comment lists computing the next base fee as a TODO ([txn_pool.rs](https://github.com/raylsnetwork/axyl/blob/v1.5.0/crates/execution/evm/src/txn_pool.rs)).
 - Besu has a similar floor. A Besu pull request merged in June 2022 says a base fee floor should be either 0 or at least 7 wei to avoid integer arithmetic problems ([Besu PR 4003](https://github.com/besu-eth/besu/pull/4003)).
+
+![Diagram: Foundry's default deploy sends a gas estimate request with a 1 wei fee cap on the pending block. The Axyl node reports base fee 0 for the latest block and 7 wei for the pending block and rejects it. With explicit zero fees the estimate returns 158,018 gas and the deploy works](images/diagram_fee_finding.png)
 
 ## Walkthrough: run a gasless local Axyl network and deploy a contract
 
